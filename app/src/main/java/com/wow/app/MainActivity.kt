@@ -1,6 +1,8 @@
 package com.wow.app
 
 import android.os.Bundle
+import android.widget.ScrollView
+import android.widget.TextView
 import androidx.activity.*
 import androidx.activity.compose.*
 import androidx.compose.animation.*
@@ -22,6 +24,15 @@ import com.wow.app.ui.*
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Si el arranque anterior falló, muestra el error antes de inicializar nada más.
+        val crash = getSharedPreferences("crash", MODE_PRIVATE)
+        val report = crash.getString("trace", null)
+        if (report != null) {
+            crash.edit().remove("trace").apply()
+            val view = TextView(this).apply { text = report; setTextIsSelectable(true); setPadding(32, 96, 32, 96) }
+            setContentView(ScrollView(this).apply { fitsSystemWindows = true; addView(view) })
+            return
+        }
         enableEdgeToEdge()
         setContent { App() }
     }
